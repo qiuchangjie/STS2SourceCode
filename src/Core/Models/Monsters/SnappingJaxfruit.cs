@@ -91,7 +91,7 @@ public sealed class SnappingJaxfruit : MonsterModel
 		AnimState state = new AnimState("die");
 		AnimState animState3 = new AnimState("charge_up");
 		AnimState nextState = new AnimState("charged_loop", isLooping: true);
-		AnimState animState4 = new AnimState("hurt_charged");
+		AnimState animState4 = new AnimState("hurt");
 		AnimState animState5 = new AnimState("cast");
 		animState2.NextState = animState;
 		animState3.NextState = nextState;

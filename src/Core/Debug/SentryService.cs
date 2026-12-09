@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.AutoSlay;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Nodes;
@@ -41,6 +42,11 @@ public static class SentryService
 
 	public static void Initialize()
 	{
+		if (CommandLineHelper.HasArg("offline"))
+		{
+			Log.Info("离线模式：跳过遥测服务初始化。");
+			return;
+		}
 		if (OS.HasFeature("editor") && !DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase))
 		{
 			Log.Info("[Sentry.NET] Disabled in editor");

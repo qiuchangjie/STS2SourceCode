@@ -273,6 +273,10 @@ public partial class NSendFeedbackScreen : Control, IScreenContext
 
 	private void SendButtonSelected(NButton _)
 	{
+		if (CommandLineHelper.HasArg("offline"))
+		{
+			return;
+		}
 		Log.Info("Beginning asynchronous feedback send at " + Log.Timestamp + ": " + _descriptionText);
 		ReleaseInfo releaseInfo = ReleaseInfoManager.Instance.ReleaseInfo;
 		string text = releaseInfo?.Commit ?? GitHelper.ShortCommitId;

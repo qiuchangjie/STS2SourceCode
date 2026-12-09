@@ -1,6 +1,7 @@
 using System;
 using System.Net.Http;
 using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Logging;
 
 namespace MegaCrit.Sts2.Core.Daily;
@@ -19,8 +20,7 @@ public static class TimeServer
 
 	private static async Task<TimeServerResult?> RequestTime(string url)
 	{
-		using HttpClient client = new HttpClient();
-		Exception exception = null;
+		using HttpClient client = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
 		int retries = 0;
 		while (retries < 2)
 		{
@@ -32,7 +32,6 @@ public static class TimeServer
 			catch (Exception ex)
 			{
 				Log.Warn($"Caught exception while requesting server time of type {ex.GetType()}");
-				exception = ex;
 				num = null;
 			}
 			if (num.HasValue)
@@ -52,10 +51,6 @@ public static class TimeServer
 			}
 		}
 		_logger.Warn("Gave up trying to retrieve server time. Will use local time instead");
-		if (exception != null)
-		{
-			throw exception;
-		}
 		return null;
 	}
 
@@ -80,7 +75,9 @@ public static class TimeServer
 
 	public static Task<TimeServerResult?> FetchDailyTime()
 	{
-		RequestTimeTask = RequestTime("https://time.megacrit.com");
+		RequestTimeTask = CommandLineHelper.HasArg("offline")
+			? Task.FromResult<TimeServerResult?>(null)
+			: RequestTime("https://time.megacrit.com");
 		return RequestTimeTask;
 	}
 }

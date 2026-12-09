@@ -9,7 +9,7 @@ to = "charged_loop"
 mix = 0.5
 
 [sub_resource type="SpineAnimationMix" id="SpineAnimationMix_0j5v4"]
-from = "hurt_charged"
+from = "hurt"
 to = "charged_loop"
 mix = 0.5
 

@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Godot.Collections;
 
@@ -9,7 +10,7 @@ public static class CommandLineHelper
 
 	static CommandLineHelper()
 	{
-		string[] cmdlineArgs = OS.GetCmdlineArgs();
+		string[] cmdlineArgs = OS.GetCmdlineArgs().Concat(OS.GetCmdlineUserArgs()).ToArray();
 		for (int i = 0; i < cmdlineArgs.Length; i++)
 		{
 			string text = cmdlineArgs[i].TrimStart('-');

@@ -829,6 +829,11 @@ public partial class NGame : Control
 
 	private async Task<bool> InitializePlatform()
 	{
+		if (CommandLineHelper.HasArg("offline"))
+		{
+			Log.Info("离线模式：使用本地平台和本地存档，跳过 Steam 初始化。");
+			return true;
+		}
 		bool flag = CommandLineHelper.HasArg("force-steam");
 		string text = CommandLineHelper.GetValue("force-steam") ?? "";
 		if (!text.Equals("on", StringComparison.OrdinalIgnoreCase) && (!flag || !(text == string.Empty)) && (text.Equals("off", StringComparison.OrdinalIgnoreCase) || OS.HasFeature("editor")))
@@ -839,6 +844,11 @@ public partial class NGame : Control
 		bool steamInitialized = SteamInitializer.Initialize(this);
 		if (!steamInitialized)
 		{
+			if (!flag)
+			{
+				Log.Warn("Steam 不可用，继续使用本地平台和本地存档。");
+				return true;
+			}
 			Log.Error("Failed to initialize Steam! Attempting to show error popup");
 			await TryErrorInit();
 			NGenericPopup nGenericPopup = NGenericPopup.Create();

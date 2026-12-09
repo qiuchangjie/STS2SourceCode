@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=6 format=3 uid="uid://wnavfdw1eku4"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://wnavfdw1eku4"]
 
 [ext_resource type="Shader" uid="uid://b74ju7rwrgwnc" path="res://shaders/vfx/common/vfx_flipbook_shader.gdshader" id="1_74ovr"]
 

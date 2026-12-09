@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="项目离线包" value="path_to_offline_packages" />
+  </packageSources>
+</configuration>

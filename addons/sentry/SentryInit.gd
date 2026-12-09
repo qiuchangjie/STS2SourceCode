@@ -9,6 +9,10 @@ var _is_headless: bool
 
 func _ready() -> void :
 
+    if "--offline" in OS.get_cmdline_args() or "--offline" in OS.get_cmdline_user_args():
+        print("离线模式：跳过原生遥测服务初始化。")
+        return
+
     var is_autoslay: = "--autoslay" in OS.get_cmdline_args()
     _is_headless = DisplayServer.get_name().to_lower() == "headless"
     if OS.has_feature("editor") and not is_autoslay:

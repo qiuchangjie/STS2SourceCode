@@ -1,3 +1,8 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# 离线依赖包需要随项目保留，诊断日志和临时缓存不入库。
+/.offline/*
+!/.offline/.gdignore
+!/.offline/packages/

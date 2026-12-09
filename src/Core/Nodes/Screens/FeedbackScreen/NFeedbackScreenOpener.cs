@@ -30,6 +30,10 @@ public partial class NFeedbackScreenOpener : Node
 
 	public async Task OpenFeedbackScreen()
 	{
+		if (CommandLineHelper.HasArg("offline"))
+		{
+			return;
+		}
 		Image screenshot = GetViewport().GetTexture().GetImage();
 		await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 		NGame.Instance.GetInspectCardScreen().Close();
