@@ -7,18 +7,37 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = $PSScriptRoot
 $previousWorkloadResolver = $env:MSBuildEnableWorkloadResolver
 
+# 以工程的版本为准，避免升级引擎后仍使用旧版本检查。
+[xml] $projectDefinition = Get-Content -LiteralPath (Join-Path $projectRoot 'sts2.csproj') -Raw
+$requiredGodotVersionText = ([string] $projectDefinition.Project.Sdk) -replace '^Godot\.NET\.Sdk/', ''
+$requiredGodotVersion = [version] $requiredGodotVersionText
+$targetFramework = [string] $projectDefinition.Project.PropertyGroup.TargetFramework
+if ($targetFramework -notmatch '^net(\d+)\.\d+$') {
+    throw "无法识别工程的目标框架：$targetFramework"
+}
+$requiredDotNetMajor = $Matches[1]
+
 if (-not $GodotPath) {
     $godotCommand = Get-Command 'godot', 'godot-mono' -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($godotCommand) {
         $GodotPath = $godotCommand.Source
-    } elseif (Test-Path -LiteralPath 'C:\GodotHub\4.7.1_Mono') {
-        $GodotPath = Get-ChildItem -LiteralPath 'C:\GodotHub\4.7.1_Mono' -Recurse -Filter '*_console.exe' |
-            Select-Object -First 1 -ExpandProperty FullName
+    } elseif (Test-Path -LiteralPath 'C:\GodotHub') {
+        $godotFolderVersionPattern = [regex]::Escape($requiredGodotVersionText)
+        if ($requiredGodotVersion.Build -eq 0) {
+            $godotFolderVersionPattern = [regex]::Escape("$($requiredGodotVersion.Major).$($requiredGodotVersion.Minor)") + '(?:\.0)?'
+        }
+        $godotDirectory = Get-ChildItem -LiteralPath 'C:\GodotHub' -Directory |
+            Where-Object { $_.Name -match "^$godotFolderVersionPattern(?:_|-)" -and $_.Name -match 'mono' } |
+            Select-Object -First 1
+        if ($godotDirectory) {
+            $GodotPath = Get-ChildItem -LiteralPath $godotDirectory.FullName -Recurse -Filter '*_console.exe' |
+                Select-Object -First 1 -ExpandProperty FullName
+        }
     }
 }
 
 if (-not $GodotPath -or -not (Test-Path -LiteralPath $GodotPath)) {
-    throw '未找到 Godot 4.7.1 .NET 版本。请用 -GodotPath 指定本地 Godot 可执行文件。'
+    throw "未找到 Godot $requiredGodotVersionText .NET 版本。请用 -GodotPath 指定本地 Godot 可执行文件。"
 }
 
 # 控制台版本可以让 PowerShell 等待 Godot 完成资源导入和退出。
@@ -31,8 +50,15 @@ if (-not (Test-Path -LiteralPath $godotGuiPath)) {
     $godotGuiPath = $GodotPath
 }
 $godotVersion = & $GodotPath --version
-if ($LASTEXITCODE -ne 0 -or $godotVersion -notmatch '^4\.7\.1\..*mono') {
-    throw '本项目需要 Godot 4.7.1 .NET 版本。'
+if ($LASTEXITCODE -ne 0 -or $godotVersion -notmatch '^(?<version>\d+\.\d+(?:\.\d+)?)(?=[.\s-]).*mono') {
+    throw "本项目需要 Godot $requiredGodotVersionText .NET 版本。"
+}
+$installedGodotVersionText = $Matches['version']
+if (($installedGodotVersionText -split '\.').Count -eq 2) {
+    $installedGodotVersionText += '.0'
+}
+if ([version] $installedGodotVersionText -ne $requiredGodotVersion) {
+    throw "本项目需要 Godot $requiredGodotVersionText .NET 版本，当前为 $godotVersion。"
 }
 
 Push-Location $projectRoot
@@ -40,7 +66,7 @@ try {
     $env:MSBuildEnableWorkloadResolver = 'false'
     Write-Host '正在从项目内的离线包还原依赖……'
     & dotnet restore sts2.csproj --locked-mode --verbosity quiet
-    if ($LASTEXITCODE -ne 0) { throw '离线依赖还原失败。请确认 .offline/packages 目录完整，并已安装 .NET 9 SDK。' }
+    if ($LASTEXITCODE -ne 0) { throw "离线依赖还原失败。请确认 .offline/packages 目录完整，并已安装 .NET $requiredDotNetMajor SDK。" }
 
     Write-Host '正在构建游戏……'
     & dotnet build sts2.csproj --no-restore --verbosity quiet '-clp:ErrorsOnly;Summary'

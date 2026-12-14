@@ -1,26 +1,26 @@
 {
   "version": 1,
   "dependencies": {
-    "net9.0": {
+    "net10.0": {
       "Godot.SourceGenerators": {
         "type": "Direct",
-        "requested": "[4.7.1, )",
-        "resolved": "4.7.1",
-        "contentHash": "XNYxnzQtZw/3ebPgpVC5eKMH5z3mx/MFNAb9rNeb/SmyMus+u4GPbwMN1ZsmXf0j4a9L/Uj55PbZIHLk96EFyQ=="
+        "requested": "[4.8.0, )",
+        "resolved": "4.8.0",
+        "contentHash": "hX8js8POkhvP47OpMciyn8PKDmO3YcQJApyVTE4/SGhmXij7viNZcGZmI+rL6U/plqj/BnF2eOmG81WHeCFUpQ=="
       },
       "GodotSharp": {
         "type": "Direct",
-        "requested": "[4.7.1, )",
-        "resolved": "4.7.1",
-        "contentHash": "OCTPz0MtENY0J1e9Sw4VB9qxS0DK9xpEQLAIMRzCtnVKiJvHZUAAnJ9mU4ewW5+88V4beewp3dl8OE813Qw73g=="
+        "requested": "[4.8.0, )",
+        "resolved": "4.8.0",
+        "contentHash": "Y4pvBoDyN2xMEXx0vh5XBNd3Blo+TBFcfOAoNSmkNdarCjBOeX8Gl1OSkDgBVkmUmneQW81zbZQg5pEr1B8AoA=="
       },
       "GodotSharpEditor": {
         "type": "Direct",
-        "requested": "[4.7.1, )",
-        "resolved": "4.7.1",
-        "contentHash": "MAX9wPgjX9BM+EOMxuF++mWKdvO2y0ZiEAfv6D68HGseQc8mX//yc7QrJizXSJ4ii1nh3krXZSyIJ77nmjOgYA==",
+        "requested": "[4.8.0, )",
+        "resolved": "4.8.0",
+        "contentHash": "yDUpaG/uifE/knLPlYpRcTKNLTyK92QfWpZ7mkATAjNQIuBCCr6ppswfCm9I/UVLeMdZkMVqHUeapFxxjWVJ5Q==",
         "dependencies": {
-          "GodotSharp": "4.7.1"
+          "GodotSharp": "4.8.0"
         }
       },
       "JetBrains.Annotations": {
