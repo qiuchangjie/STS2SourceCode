@@ -34,6 +34,12 @@ public partial class OfflineGameSmoke : Node
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            bool? receivedAutoAspectRatio = null;
+            game.WindowChange += isAspectRatioAuto => receivedAutoAspectRatio = isAspectRatioAuto;
+            if (game.EmitSignal(NGame.SignalName.WindowChange, true) != Error.Ok || receivedAutoAspectRatio != true)
+            {
+                throw new InvalidOperationException("窗口变化信号未传递自动宽高比状态");
+            }
             SaveManager.Instance.PrefsSave.FastMode = FastModeType.Instant;
             SaveManager.Instance.SetFtuesEnabled(false);
             var run = await game.StartNewSingleplayerRun(ModelDb.Character<Ironclad>(), true, ActModel.GetDefaultList(), Array.Empty<ModifierModel>(), "OFFLINE_SMOKE");
@@ -53,7 +59,7 @@ public partial class OfflineGameSmoke : Node
             {
                 throw new InvalidOperationException("重新读取的角色数据不一致");
             }
-            GD.Print("离线游戏测试通过：游戏初始化、单人战斗、敌人创建和游戏存档重新读取");
+            GD.Print("离线游戏测试通过：游戏初始化、窗口变化信号、单人战斗、敌人创建和游戏存档重新读取");
             game.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

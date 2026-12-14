@@ -73,11 +73,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw '游戏构建失败。' }
 
     Write-Host '正在导入本地游戏资源……'
-    # 当前控制台包装程序可能在导入后等待不退出，直接等待编辑器本体。
-    $importProcess = Start-Process -FilePath $godotGuiPath -ArgumentList @('--headless', '--path', ('"' + $projectRoot + '"'), '--editor', '--import', '--quit') -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput '.offline/import-run.log' -RedirectStandardError '.offline/import-run-errors.log'
+    # Godot 4.8 的 Windows 无头编辑器在本项目导入时会崩溃，使用正常显示驱动完成导入。
+    $importProcess = Start-Process -FilePath $godotGuiPath -ArgumentList @('--path', ('"' + $projectRoot + '"'), '--editor', '--import', '--audio-driver', 'Dummy', '--', '--offline') -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput '.offline/import-run.log' -RedirectStandardError '.offline/import-run-errors.log'
     if ($importProcess.ExitCode -ne 0) {
         Get-Content '.offline/import-run-errors.log'
-        throw '游戏资源导入失败。'
+        throw "游戏资源导入失败（退出码 $($importProcess.ExitCode)）。"
     }
 
     if ($VerifyOnly) {

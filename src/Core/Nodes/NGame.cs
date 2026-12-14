@@ -50,7 +50,7 @@ namespace MegaCrit.Sts2.Core.Nodes;
 public partial class NGame : Control
 {
 	[Signal]
-	public delegate void WindowChangeEventHandler();
+	public delegate void WindowChangeEventHandler(bool isAspectRatioAuto);
 
 	public static readonly Vector2 devResolution = new Vector2(1920f, 1080f);
 
